@@ -1,0 +1,107 @@
+/* REMOVE ALL OUTER SPACE */
+
+.page {
+  background: #ffffff; /* full white */
+
+  padding: 0; /* ❌ remove space */
+
+  margin: 0;
+
+  display: block; /* no flex needed */
+}
+
+/* MAIN WHITE CONTAINER FULL WIDTH */
+
+.mainContainer {
+  width: 100%;
+  max-width: 100%; /* 🔥 full width */
+
+  min-height: 100vh; /* 🔥 full height */
+
+  margin: 0; /* remove centering gap */
+
+  background: #ffffff;
+
+  border-radius: 0; /* remove rounded edges */
+
+  box-shadow: none; /* remove floating look */
+
+  padding: 2rem;
+
+  display: grid;
+  grid-template-columns: 1fr 360px;
+
+  gap: 2rem;
+}
+
+/* LEFT SIDE */
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* VIDEO */
+
+.videoWrapper video {
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* TABS */
+
+.tabRow {
+  display: flex;
+  gap: 1.4rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabButton {
+  border: none;
+  background: none;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  padding-bottom: 8px;
+
+  color: #64748b;
+  cursor: pointer;
+}
+
+.activeTab {
+  color: #0f172a;
+  border-bottom: 3px solid #22c55e;
+}
+
+/* SUMMARY */
+
+.overviewPanel {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1.2rem;
+
+  line-height: 1.7;
+  font-size: 15px;
+  color: #334155;
+}
+
+/* RIGHT SIDE */
+
+.tocPanel {
+  position: sticky;
+  top: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .mainContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .tocPanel {
+    position: static;
+  }
+}
