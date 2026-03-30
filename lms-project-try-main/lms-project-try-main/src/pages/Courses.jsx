@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import CourseCard from '../components/CourseCard'
 import { courses } from '../data/coursesData'
 import styles from './Courses.module.css'
-import FeaturedProgram from '../components/FeaturedProgram'
 
 const courseMetaById = {
   1: { domain: 'Data Science', topic: 'SST-NSET', courseType: 'Free', level: 'Intermediate' },
@@ -15,20 +14,12 @@ const courseMetaById = {
   8: { domain: 'Data Science', topic: 'Data Analytics', courseType: 'Free', level: 'Advanced' },
 }
 
-function toggleValue(values, target) {
-  if (values.includes(target)) {
-    return values.filter((item) => item !== target)
-  }
-
-  return [...values, target]
-}
-
 function Courses() {
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedDomains, setSelectedDomains] = useState([])
-  const [selectedTopics, setSelectedTopics] = useState([])
-  const [selectedCourseTypes, setSelectedCourseTypes] = useState([])
-  const [selectedLevels, setSelectedLevels] = useState([])
+  const [selectedDomain, setSelectedDomain] = useState('All')
+  const [selectedLevel, setSelectedLevel] = useState('All')
+  const [selectedDuration, setSelectedDuration] = useState('All')
+  const [selectedLanguage, setSelectedLanguage] = useState('All')
 
   const enrichedCourses = useMemo(
     () =>
@@ -57,25 +48,9 @@ function Courses() {
 
     return {
       domains: getUniqueValues('domain'),
-      topics: getUniqueValues('topic'),
-      courseTypes: getUniqueValues('courseType'),
       levels: getUniqueValues('level'),
-    }
-  }, [enrichedCourses])
-
-  const optionCounts = useMemo(() => {
-    const countByField = (field) =>
-      enrichedCourses.reduce((accumulator, course) => {
-        const key = course[field]
-        accumulator[key] = (accumulator[key] ?? 0) + 1
-        return accumulator
-      }, {})
-
-    return {
-      domain: countByField('domain'),
-      topic: countByField('topic'),
-      courseType: countByField('courseType'),
-      level: countByField('level'),
+      durations: getUniqueValues('duration'),
+      languages: getUniqueValues('language'),
     }
   }, [enrichedCourses])
 
@@ -90,163 +65,144 @@ function Courses() {
           .toLowerCase()
           .includes(query)
 
-      const matchesDomain =
-        selectedDomains.length === 0 || selectedDomains.includes(course.domain)
-      const matchesTopic = selectedTopics.length === 0 || selectedTopics.includes(course.topic)
-      const matchesCourseType =
-        selectedCourseTypes.length === 0 || selectedCourseTypes.includes(course.courseType)
-      const matchesLevel = selectedLevels.length === 0 || selectedLevels.includes(course.level)
+      const matchesDomain = selectedDomain === 'All' || selectedDomain === course.domain
+      const matchesLevel = selectedLevel === 'All' || selectedLevel === course.level
+      const matchesDuration = selectedDuration === 'All' || selectedDuration === course.duration
+      const matchesLanguage = selectedLanguage === 'All' || selectedLanguage === course.language
 
-      return matchesSearch && matchesDomain && matchesTopic && matchesCourseType && matchesLevel
+      return matchesSearch && matchesDomain && matchesLevel && matchesDuration && matchesLanguage
     })
-  }, [
-    enrichedCourses,
-    searchTerm,
-    selectedDomains,
-    selectedTopics,
-    selectedCourseTypes,
-    selectedLevels,
-  ])
+  }, [enrichedCourses, searchTerm, selectedDomain, selectedLevel, selectedDuration, selectedLanguage])
 
   const clearFilters = () => {
-    setSelectedDomains([])
-    setSelectedTopics([])
-    setSelectedCourseTypes([])
-    setSelectedLevels([])
+    setSelectedDomain('All')
+    setSelectedLevel('All')
+    setSelectedDuration('All')
+    setSelectedLanguage('All')
     setSearchTerm('')
   }
 
   const activeFilterCount =
-    selectedDomains.length +
-    selectedTopics.length +
-    selectedCourseTypes.length +
-    selectedLevels.length
+    Number(selectedDomain !== 'All') +
+    Number(selectedLevel !== 'All') +
+    Number(selectedDuration !== 'All') +
+    Number(selectedLanguage !== 'All')
 
   return (
     <section className={styles.page}>
-      <div className={styles.heroRow}>
-        <div className={styles.headlineBlock}>
-          <p className={styles.eyebrow}>Course Listing</p>
-          <h1 className={styles.heading}>Discover your next learning path</h1>
-          <p className={styles.subHeading}>
-            Search, filter and explore curated courses with practical lessons and modern topics.
-          </p>
-        </div>
+      <header className={styles.headerBlock}>
+        <h1 className={styles.pageTitle}>Available Courses</h1>
+        <p className={styles.breadcrumb}>Home <span>/</span> Available Courses</p>
+      </header>
 
+      <div className={styles.filterToolbar}>
         <label className={styles.searchWrap}>
-          <span className={styles.searchLabel}>Search Courses</span>
+          <span className={styles.searchIcon} aria-hidden="true">⌕</span>
           <input
             type="search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search by title, topic or keywords"
+            placeholder="Search courses..."
             className={styles.searchInput}
           />
         </label>
-      </div>
 
-      <div className={styles.layout}>
-        <aside className={styles.filterPanel}>
-          <div className={styles.filterHeader}>
-            <h2>Filters</h2>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className={styles.clearButton}
-            >
-              Clear All
-            </button>
-          </div>
-
-          <div className={styles.filterGroup}>
-            <h3>Domain</h3>
+        <label className={styles.selectWrap}>
+          <span>Category:</span>
+          <select
+            className={styles.selectInput}
+            value={selectedDomain}
+            onChange={(event) => setSelectedDomain(event.target.value)}
+          >
+            <option value="All">All</option>
             {filterOptions.domains.map((domain) => (
-              <label key={domain} className={styles.filterOption}>
-                <input
-                  type="checkbox"
-                  checked={selectedDomains.includes(domain)}
-                  onChange={() => setSelectedDomains((previous) => toggleValue(previous, domain))}
-                />
-                <span>{domain}</span>
-                <small>{optionCounts.domain[domain]}</small>
-              </label>
+              <option key={domain} value={domain}>
+                {domain}
+              </option>
             ))}
-          </div>
+          </select>
+        </label>
 
-          <div className={styles.filterGroup}>
-            <h3>Topic</h3>
-            {filterOptions.topics.map((topic) => (
-              <label key={topic} className={styles.filterOption}>
-                <input
-                  type="checkbox"
-                  checked={selectedTopics.includes(topic)}
-                  onChange={() => setSelectedTopics((previous) => toggleValue(previous, topic))}
-                />
-                <span>{topic}</span>
-                <small>{optionCounts.topic[topic]}</small>
-              </label>
-            ))}
-          </div>
-
-          <div className={styles.filterGroup}>
-            <h3>Course Type</h3>
-            {filterOptions.courseTypes.map((courseType) => (
-              <label key={courseType} className={styles.filterOption}>
-                <input
-                  type="checkbox"
-                  checked={selectedCourseTypes.includes(courseType)}
-                  onChange={() =>
-                    setSelectedCourseTypes((previous) => toggleValue(previous, courseType))
-                  }
-                />
-                <span>{courseType}</span>
-                <small>{optionCounts.courseType[courseType]}</small>
-              </label>
-            ))}
-          </div>
-
-          <div className={styles.filterGroup}>
-            <h3>Course Level</h3>
+        <label className={styles.selectWrap}>
+          <span>Level:</span>
+          <select
+            className={styles.selectInput}
+            value={selectedLevel}
+            onChange={(event) => setSelectedLevel(event.target.value)}
+          >
+            <option value="All">All</option>
             {filterOptions.levels.map((level) => (
-              <label key={level} className={styles.filterOption}>
-                <input
-                  type="checkbox"
-                  checked={selectedLevels.includes(level)}
-                  onChange={() => setSelectedLevels((previous) => toggleValue(previous, level))}
-                />
-                <span>{level}</span>
-                <small>{optionCounts.level[level]}</small>
-              </label>
+              <option key={level} value={level}>
+                {level}
+              </option>
             ))}
-          </div>
-        </aside>
+          </select>
+        </label>
 
-        <div className={styles.contentArea}>
-          <div className={styles.resultsBar}>
-            <p>
-              Showing <strong>{filteredCourses.length}</strong> courses
-            </p>
-            <span>{activeFilterCount} active filters</span>
-          </div>
+        <label className={styles.selectWrap}>
+          <span>Duration:</span>
+          <select
+            className={styles.selectInput}
+            value={selectedDuration}
+            onChange={(event) => setSelectedDuration(event.target.value)}
+          >
+            <option value="All">All</option>
+            {filterOptions.durations.map((duration) => (
+              <option key={duration} value={duration}>
+                {duration}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          {filteredCourses.length === 0 ? (
-            <div className={styles.emptyState}>
-              <h3>No courses match your search</h3>
-              <p>Try removing some filters or searching with broader keywords.</p>
-            </div>
-          ) : (
-            <div className={styles.grid}>
-              {filteredCourses.map((course) => (
-                <CourseCard key={course.id} course={course} />
-              ))}
-            </div>
-          )}
+        <label className={styles.selectWrap}>
+          <span>Language:</span>
+          <select
+            className={styles.selectInput}
+            value={selectedLanguage}
+            onChange={(event) => setSelectedLanguage(event.target.value)}
+          >
+            <option value="All">All</option>
+            {filterOptions.languages.map((language) => (
+              <option key={language} value={language}>
+                {language}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          onClick={clearFilters}
+          className={styles.clearButton}
+        >
+          Clear All
+        </button>
+      </div>
+
+      <div className={styles.resultsBar}>
+        <p>
+          Showing <strong>{filteredCourses.length}</strong> courses
+        </p>
+        <span>{activeFilterCount} active filters</span>
+      </div>
+
+      <div className={styles.sectionHeader}>
+        <h2>Recommended Courses</h2>
+      </div>
+
+      {filteredCourses.length === 0 ? (
+        <div className={styles.emptyState}>
+          <h3>No courses match your search</h3>
+          <p>Try removing some filters or searching with broader keywords.</p>
         </div>
-      </div>
-
-      <div className={styles.programBottom}>
-        <FeaturedProgram />
-      </div>
+      ) : (
+        <div className={styles.grid}>
+          {filteredCourses.map((course) => (
+            <CourseCard key={course.id} course={course} />
+          ))}
+        </div>
+      )}
 
     </section>
   )

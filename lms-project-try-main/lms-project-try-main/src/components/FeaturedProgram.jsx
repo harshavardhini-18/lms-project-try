@@ -30,12 +30,12 @@ const aiCourses = [
 function FeaturedProgram() {
   return (
     <section className={styles.wrapper}>
-      <h2 className={styles.heading}>Learn AI with Google</h2>
+      {/* <h2 className={styles.heading}>Learn AI with Google</h2> */}
 
       <div className={styles.container}>
         
-        {/* LEFT PANEL */}
-        <div className={styles.left}>
+     
+        {/* <div className={styles.left}>
           <img
             src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg"
             alt="Google"
@@ -53,10 +53,10 @@ function FeaturedProgram() {
           </div>
 
           <button className={styles.btn}>Learn more</button>
-        </div>
+        </div> */}
 
         {/* RIGHT CARDS */}
-        <div className={styles.cards}>
+        {/* <div className={styles.cards}>
           {aiCourses.map((item, index) => (
             <div key={index} className={styles.card}>
               <img src={item.image} alt={item.title} />
@@ -71,7 +71,7 @@ function FeaturedProgram() {
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
 
       </div>
     </section>

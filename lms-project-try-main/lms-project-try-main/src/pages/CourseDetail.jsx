@@ -8,7 +8,7 @@ import styles from './CourseDetail.module.css'
 
 const moduleTitles = ['Beginner Module', 'Intermediate Module', 'Advanced Module', 'Expert Module']
 const defaultTimedQuiz = {
-  timestampSeconds: 30,
+  timestampSeconds: 10,
   questions: [
     {
       id: 'q-1',
